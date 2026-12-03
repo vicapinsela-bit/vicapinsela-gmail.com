@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan Spesial & Permainan Kecil</title>
+    <!-- Memuat Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        /* Animasi melayang halus untuk ikon utama */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* Transisi mulus saat tombol menghindar */
+        #btn-menghindar {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-rose-50 via-pink-50 to-amber-50 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Kontainer Utama -->
+    <main id="card-container" class="relative bg-white/90 backdrop-blur-md w-full max-w-md rounded-3xl shadow-xl border border-pink-100 p-6 sm:p-8 text-center transition-all duration-300">
+        
+        <!-- Bagian Atas: Indikator Interaksi -->
+        <div class="flex justify-between items-center mb-6 text-xs font-semibold text-pink-600 bg-pink-50 px-4 py-2 rounded-full">
+            <span>Mode: Ucapan & Iseng</span>
+            <span id="skor-perhatian">Poin Sayang: 0 ❤️</span>
+        </div>
+
+        <!-- Ilustrasi SVG -->
+        <div class="flex justify-center mb-5 animate-float">
+            <div class="w-20 h-20 bg-rose-100 rounded-full flex items-center justify-center shadow-inner">
+                <svg class="w-11 h-11 text-rose-500" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Judul & Teks Ucapan -->
+        <h1 id="judul-pesan" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-3 tracking-tight">
+            ALOOOWW, TAYANGGG! ✨
+        </h1>
+        <p id="isi-pesan" class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6 min-h-[72px] flex items-center justify-center">
+            Terima kasih sudah selalu ada, jadi teman cerita terbaik, dan bikin hari-hari terasa jauh lebih menyenangkan.
+        </p>
+
+        <!-- Kotak Notifikasi Dinamis (Pengganti Alert) -->
+        <div id="feedback-box" class="hidden mb-6 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium transition-all">
+            Pesan status akan muncul di sini.
+        </div>
+
+        <!-- Area Tombol Interaktif Utama -->
+        <div class="space-y-3">
+            <!-- Tombol 1: Ganti Ucapan Romantis / Apresiasi -->
+            <button onclick="gantiUcapan()" class="w-full py-3.5 px-5 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-95 text-white font-bold rounded-2xl shadow-md shadow-rose-200 transition-all cursor-pointer">
+                💌 Baca Ucapan Lainnya
+            </button>
+
+            <!-- Tombol 2: Kirim Perhatian (Tambah Poin) -->
+            <button onclick="tambahPerhatian()" class="w-full py-3.5 px-5 bg-pink-100 hover:bg-pink-200 active:scale-95 text-pink-700 font-bold rounded-2xl transition-all cursor-pointer">
+                🥰 Kirim Peluk Virtual (+10 Poin)
+            </button>
+
+            <!-- Garis Pemisah Bagian Iseng -->
+            <div class="pt-4 pb-1">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pertanyaan Penting 👇</p>
+                <p class="text-sm font-bold text-slate-700 mt-1">Kamu sayang aku kan?</p>
+            </div>
+
+            <!-- Tombol Pilihan Jawab (Satu Normal, Satu Menghindar) -->
+            <div class="grid grid-cols-2 gap-3 pt-1 relative min-h-[52px]">
+                <button onclick="jawabSayang()" class="py-3 px-4 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-bold rounded-2xl shadow-sm transition-all cursor-pointer">
+                    Banget! 💖
+                </button>
+
+                <!-- Tombol Iseng yang Berpindah Posisi -->
+                <button id="btn-menghindar" onmouseover="pindahTombol()" ontouchstart="pindahTombol(event)" onclick="pindahTombol()" class="py-3 px-4 bg-slate-200 text-slate-700 font-bold rounded-2xl shadow-sm cursor-pointer">
+                    Nggak 😜
+                </button>
+            </div>
+        </div>
+
+        <!-- Tombol Reset Posisi (Muncul jika tombol iseng sudah kabur jauh) -->
+        <button id="btn-reset" onclick="resetPosisi()" class="hidden mt-6 text-xs text-slate-400 hover:text-slate-600 underline cursor-pointer">
+            Kembalikan tombol yang kabur
+        </button>
+
+    </main>
+
+    <!-- Kontainer Efek Partikel -->
+    <div id="particle-container" class="fixed inset-0 pointer-events-none overflow-hidden z-50"></div>
+
+    <script>
+        // Daftar variasi ucapan untuk pasangan
+        const daftarUcapan = [
+            "Terima kasih udah selalu ada, jadi teman cerita terbaik, dan bikin hari-hari terasa jauh lebih menyenangkan.",
+            "Setiap hari bareng kamu selalu punya cerita seru sendiri. Jangan pernah bosan sama tingkah laku aku yaa!",
+            "Kalau hari ini terasa berat, ingat ya kamu selalu punya tempat pulang dan orang yang selalu dukung kamu.",
+            "Dari sekian banyak hal baik yang terjadi, ketemu dan kenal kamu adalah salah satu yang paling disyukuri.",
+            "Jangan lupa makan dan istirahatt yaa cintaa. Kesehatan mas penting banget!"
+        ];
+
+        // Daftar reaksi lucu saat tombol "Nggak" coba ditekan
+        const reaksiIseng = [
+            "Eits, tombolnya nggak bisa dipencet! 😜",
+            "Yakin mau pencet yang itu? Coba lagi kalau bisa!",
+            "HIHUU, meleset! Pencet yang hijau aja udah paling bener.",
+            "Sistem mendeteksi kamu sebenarnya sayang banget 😉",
+            "Tombol ini sedang cuti, silakan pilih tombol sebelahnya."
+        ];
+
+        let indeksUcapan = 0;
+        let poinSayang = 0;
+        let jumlahKabur = 0;
+
+        // Fungsi mengganti teks ucapan secara berurutan
+        function gantiUcapan() {
+            indeksUcapan = (indeksUcapan + 1) % daftarUcapan.length;
+            const elemenPesan = document.getElementById('isi-pesan');
+            
+            // Efek transisi pudar sederhana
+            elemenPesan.style.opacity = 0;
+            setTimeout(() => {
+                elemenPesan.textContent = daftarUcapan[indeksUcapan];
+                elemenPesan.style.opacity = 1;
+            }, 150);
+
+            munculkanPartikel('✨');
+        }
+
+        // Fungsi menambah poin perhatian dan memunculkan partikel hati
+        function tambahPerhatian() {
+            poinSayang += 10;
+            document.getElementById('skor-perhatian').textContent = `Poin Sayang: ${poinSayang} ❤️`;
+            tampilkanFeedback(`Peluk virtual terkirim! Total poin perhatian bertambah menjadi ${poinSayang}.`, 'pink');
+            
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => munculkanPartikel('❤️'), i * 100);
+            }
+        }
+
+        // Fungsi saat tombol "Banget!" ditekan
+        function jawabSayang() {
+            poinSayang += 50;
+            document.getElementById('skor-perhatian').textContent = `Poin Sayang: ${poinSayang} ❤️`;
+            document.getElementById('judul-pesan').textContent = "Yeay! Jawaban Tepat 🎉";
+            tampilkanFeedback("Bonus +50 Poin! Memang pilihan paling tepat dan tidak terbantahkan.", 'emerald');
+            
+            // Kembalikan tombol menghindar ke posisi semula
+            resetPosisi();
+
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => munculkanPartikel('💖'), i * 80);
+            }
+        }
+
+        // Fungsi utama untuk menggerakkan tombol secara acak di dalam layar
+        function pindahTombol(event) {
+            if (event) event.preventDefault();
+            
+            const tombol = document.getElementById('btn-menghindar');
+            const btnReset = document.getElementById('btn-reset');
+            
+            jumlahKabur++;
+            
+            // Ubah posisi tombol menjadi fixed agar bebas bergerak di layar tanpa merusak layout
+            tombol.style.position = 'fixed';
+            tombol.style.zIndex = '40';
+
+            // Hitung batas aman layar agar tombol tidak keluar viewport
+            const lebarLayar = window.innerWidth;
+            const tinggiLayar = window.innerHeight;
+            const lebarTombol = tombol.offsetWidth || 120;
+            const tinggiTombol = tombol.offsetHeight || 48;
+
+            const posisiX = Math.max(16, Math.floor(Math.random() * (lebarLayar - lebarTombol - 32)));
+            const posisiY = Math.max(16, Math.floor(Math.random() * (tinggiLayar - tinggiTombol - 32)));
+
+            tombol.style.left = `${posisiX}px`;
+            tombol.style.top = `${posisiY}px`;
+
+            // Tampilkan pesan iseng acak
+            const pesanAcak = reaksiIseng[jumlahKabur % reaksiIseng.length];
+            tampilkanFeedback(pesanAcak, 'amber');
+
+            // Tampilkan opsi reset setelah 3 kali menghindar
+            if (jumlahKabur >= 3) {
+                btnReset.classList.remove('hidden');
+            }
+        }
+
+        // Mengembalikan tombol iseng ke grid awal
+        function resetPosisi() {
+            const tombol = document.getElementById('btn-menghindar');
+            const btnReset = document.getElementById('btn-reset');
+            
+            tombol.style.position = 'static';
+            tombol.style.left = 'auto';
+            tombol.style.top = 'auto';
+            jumlahKabur = 0;
+            btnReset.classList.add('hidden');
+        }
+
+        // Menampilkan kotak pesan status di dalam kartu
+        function tampilkanFeedback(teks, warna) {
+            const box = document.getElementById('feedback-box');
+            box.textContent = teks;
+            box.classList.remove('hidden', 'bg-amber-50', 'border-amber-200', 'text-amber-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-pink-50', 'border-pink-200', 'text-pink-800');
+            
+            if (warna === 'emerald') {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+            } else if (warna === 'pink') {
+                box.classList.add('bg-pink-50', 'border-pink-200', 'text-pink-800');
+            } else {
+                box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+            }
+        }
+
+        // Membuat animasi emoji melayang ke atas layar
+        function munculkanPartikel(emoji) {
+            const container = document.getElementById('particle-container');
+            const partikel = document.createElement('div');
+            partikel.textContent = emoji;
+            partikel.style.position = 'absolute';
+            partikel.style.left = Math.random() * 90 + 5 + 'vw';
+            partikel.style.bottom = '-20px';
+            partikel.style.fontSize = (Math.random() * 16 + 18) + 'px';
+            partikel.style.transition = 'transform 2s ease-out, opacity 2s ease-out';
+            
+            container.appendChild(partikel);
+
+            requestAnimationFrame(() => {
+                partikel.style.transform = `translateY(-${window.innerHeight * 0.8}px) rotate(${Math.random() * 60 - 30}deg)`;
+                partikel.style.opacity = '0';
+            });
+
+            setTimeout(() => {
+                partikel.remove();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
